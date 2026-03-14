@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACCESS Z • Titan Portal</title>
+    
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Access%20Z%22,%22short_name%22:%22AccessZ%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22#020202%22,%22theme_color%22:%22#00f3ff%22,%22icons%22:[{%22src%22:%22data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzAyMDIwMiIvPjxwYXRoIGQ9Ik0zMCAzMEg3MEwzMCA3MEg3MCIgc3Ryb2tlPSIjMDBmM2ZmIiBzdHJva2Utd2lkdGg9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=%22,%22sizes%22:%22192x192%22,%22type%22:%22image/png%22}]}">
+    <meta name="theme-color" content="#00f3ff">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;700&family=Press+Start+2P&display=swap');
+        :root { --cyan: #00f3ff; --purple: #c300ff; --bg: #020202; }
+        body { font-family: 'Space Grotesk', sans-serif; background-color: var(--bg); color: #fff; scroll-behavior: smooth; }
+        .retro { font-family: 'Press Start 2P', cursive; }
+        .gradient-text { background: linear-gradient(90deg, var(--cyan), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.15; }
+        .neon-card { background: rgba(15, 15, 15, 0.6); border: 1px solid rgba(255,255,255,0.05); transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 20px; }
+        .neon-card:hover { border-color: var(--cyan); transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 243, 255, 0.1); }
+        #chat-ui { display: none; height: 500px; flex-direction: column; background: #050505; border: 1px solid var(--purple); border-radius: 24px; overflow: hidden; }
+        #activation-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.98); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(15px); }
+        .social-dock { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(10,10,10,0.8); backdrop-filter: blur(10px); padding: 12px 24px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1); display: flex; gap: 20px; z-index: 1000; }
+        .social-dock i { font-size: 20px; color: #555; transition: 0.3s; cursor: pointer; }
+        .social-dock i:hover { color: var(--cyan); transform: scale(1.2); }
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="social-dock">
+    <i class="fab fa-youtube" onclick="window.open('https://youtube.com', '_blank')"></i>
+    <i class="fab fa-instagram" onclick="window.open('https://instagram.com', '_blank')"></i>
+    <i class="fab fa-x-twitter" onclick="window.open('https://x.com', '_blank')"></i>
+    <i class="fab fa-discord" onclick="window.open('https://discord.com', '_blank')"></i>
+</div>
+
+<nav class="sticky top-0 z-[500] bg-black/80 backdrop-blur-lg border-b border-white/5 p-4 px-10 flex justify-between items-center">
+    <div class="flex items-center gap-3">
+        <svg class="w-7 h-7" viewBox="0 0 100 100" fill="none"><path d="M50 5L90 25V75L50 95L10 75V25L50 5Z" stroke="#00f3ff" stroke-width="4"/><path d="M30 35H70L30 65H70" stroke="#00f3ff" stroke-width="6"/></svg>
+        <span class="retro text-[10px] gradient-text">ACCESS Z</span>
+    </div>
+    <div class="hidden lg:flex gap-8 text-[9px] uppercase font-bold tracking-[0.2em] text-gray-500">
+        <a href="#arena" class="hover:text-cyan-400">Arena</a>
+        <a href="#ai" class="hover:text-blue-400">AI Hub</a>
+        <a href="#elite" class="hover:text-yellow-400">Elite</a>
+        <a href="#arcade" class="hover:text-green-400">Arcade</a>
+        <a href="#shop" class="hover:text-white">Shop</a>
+    </div>
+    <button onclick="openModal()" class="retro text-[8px] bg-cyan-500 text-black px-6 py-2 rounded-full">AUTH</button>
+</nav>
+
+<header class="py-20 text-center">
+    <h1 class="text-7xl font-black italic uppercase tracking-tighter">TITAN<span class="gradient-text">_Z</span></h1>
+    <p id="type-text" class="retro text-gray-600 text-[8px] mt-4 tracking-[0.4em] h-4 uppercase"></p>
+</header>
+
+<section id="arena" class="py-16 px-6 max-w-7xl mx-auto">
+    <h2 class="text-xl font-bold mb-8 uppercase italic tracking-widest text-cyan-500"><span class="text-white">01 //</span> Standard Arena</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://roblox.com')"><i class="fas fa-gamepad text-xl mb-2 text-red-500"></i><div class="text-[8px] font-bold">ROBLOX</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://minecraft.net')"><i class="fas fa-cubes text-xl mb-2 text-green-500"></i><div class="text-[8px] font-bold">MINECRAFT</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://chess.com')"><i class="fas fa-chess text-xl mb-2 text-white"></i><div class="text-[8px] font-bold">CHESS</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://krunker.io')"><i class="fas fa-gun text-xl mb-2 text-yellow-500"></i><div class="text-[8px] font-bold">KRUNKER.IO</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://slither.io')"><i class="fas fa-worm text-xl mb-2 text-purple-500"></i><div class="text-[8px] font-bold">SLITHER.IO</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://venge.io')"><i class="fas fa-skull text-xl mb-2 text-orange-500"></i><div class="text-[8px] font-bold">VENGE.IO</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://ev.io')"><i class="fas fa-robot text-xl mb-2 text-blue-400"></i><div class="text-[8px] font-bold">EV.IO (FPS)</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://skribbl.io')"><i class="fas fa-pen-nib text-xl mb-2 text-pink-400"></i><div class="text-[8px] font-bold">SKRIBBL.IO</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://shellshock.io')"><i class="fas fa-egg text-xl mb-2 text-yellow-200"></i><div class="text-[8px] font-bold">SHELL SHOCK</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://diep.io')"><i class="fas fa-circle-dot text-xl mb-2 text-blue-600"></i><div class="text-[8px] font-bold">DIEP.IO</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://survev.io')"><i class="fas fa-person-rifle text-xl mb-2 text-green-700"></i><div class="text-[8px] font-bold">SURVEV.IO</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://paper-io.com')"><i class="fas fa-map text-xl mb-2 text-orange-400"></i><div class="text-[8px] font-bold">PAPER.IO</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://hole-io.com')"><i class="fas fa-circle text-xl mb-2 text-black"></i><div class="text-[8px] font-bold">HOLE.IO</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://tetr.io')"><i class="fas fa-shapes text-xl mb-2 text-red-400"></i><div class="text-[8px] font-bold">TETR.IO</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://slope.io')"><i class="fas fa-mountain text-xl mb-2 text-green-300"></i><div class="text-[8px] font-bold">SLOPE</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://agario.co')"><i class="fas fa-bacterium text-xl mb-2 text-blue-300"></i><div class="text-[8px] font-bold">AGAR.IO</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://supermarioplay.com')"><i class="fas fa-star text-xl mb-2 text-yellow-400"></i><div class="text-[8px] font-bold">MARIO BROS</div></div>
+        <div class="neon-card p-5 text-center cursor-pointer" onclick="window.open('https://pacman.live')"><i class="fas fa-ghost text-xl mb-2 text-yellow-500"></i><div class="text-[8px] font-bold">PAC-MAN</div></div>
+    </div>
+</section>
+
+<section id="ai" class="py-16 px-6 max-w-7xl mx-auto">
+    <h2 class="text-xl font-bold mb-8 uppercase italic tracking-widest text-blue-500"><span class="text-white">02 //</span> AI Hub</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="neon-card p-6 text-center cursor-pointer" onclick="window.open('https://chatgpt.com')"><i class="fas fa-bolt text-2xl text-green-400 mb-2"></i><div class="text-[9px] font-bold">ChatGPT</div></div>
+        <div class="neon-card p-6 text-center cursor-pointer" onclick="window.open('https://gemini.google.com')"><i class="fas fa-sparkles text-2xl text-blue-400 mb-2"></i><div class="text-[9px] font-bold">Gemini</div></div>
+        <div class="neon-card p-6 text-center cursor-pointer" onclick="window.open('https://claude.ai')"><i class="fas fa-brain text-2xl text-orange-400 mb-2"></i><div class="text-[9px] font-bold">Claude</div></div>
+        <div class="neon-card p-6 text-center cursor-pointer" onclick="window.open('https://perplexity.ai')"><i class="fas fa-search text-2xl text-cyan-400 mb-2"></i><div class="text-[9px] font-bold">Perplexity</div></div>
+    </div>
+</section>
+
+<section id="elite" class="py-16 px-6 max-w-7xl mx-auto">
+    <h2 class="text-xl font-bold mb-8 uppercase italic tracking-widest text-yellow-500"><span class="text-white">03 //</span> Elite Library</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="neon-card flex overflow-hidden cursor-pointer" onclick="window.open('https://docs.google.com/forms/d/1fBjGFEGKaZaqKjS_BAbblFunrVWMlZROHe0nq3inA14')">
+            <div class="w-1/3 bg-zinc-900 flex items-center justify-center border-r border-white/5"><i class="fas fa-car-side text-4xl text-yellow-500"></i></div>
+            <div class="p-6 bg-yellow-600/10 flex-grow"><h3 class="font-bold text-xs uppercase">GTA V / VI Collection</h3><p class="text-[9px] text-gray-400 mt-2">Request PC direct download.</p></div>
+        </div>
+        <div class="neon-card flex overflow-hidden cursor-pointer" onclick="window.open('https://docs.google.com/forms/d/1fBjGFEGKaZaqKjS_BAbblFunrVWMlZROHe0nq3inA14')">
+            <div class="w-1/3 bg-zinc-900 flex items-center justify-center border-r border-white/5"><i class="fas fa-spider text-4xl text-red-500"></i></div>
+            <div class="p-6 bg-red-600/10 flex-grow"><h3 class="font-bold text-xs uppercase">Spider-Man PC</h3><p class="text-[9px] text-gray-400 mt-2">Remastered & Miles Morales.</p></div>
+        </div>
+    </div>
+</section>
+
+<section id="arcade" class="py-16 px-6 max-w-7xl mx-auto">
+    <h2 class="text-xl font-bold mb-8 uppercase italic tracking-widest text-green-500">04 // Arcade_Vault</h2>
+    <div id="arcade-lock" class="p-20 neon-card border-dashed border-2 border-zinc-800 text-center">
+        <i class="fas fa-lock text-3xl mb-4 text-zinc-700"></i>
+        <p class="text-gray-500 text-[9px] uppercase tracking-widest">Subscriber Clearance Required</p>
+    </div>
+</section>
+
+<section id="chat" class="py-16 px-6 max-w-4xl mx-auto text-center">
+    <h2 class="text-xl font-bold mb-8 uppercase italic tracking-widest text-purple-500">05 // Neural Chat</h2>
+    <div id="chat-lock" class="p-16 neon-card border-dashed border-2 border-zinc-800">
+        <i class="fas fa-shield-halved text-3xl mb-4 text-purple-900"></i>
+        <p class="text-gray-500 text-[9px] uppercase tracking-widest">Platinum Key Required</p>
+    </div>
+    <div id="chat-ui">
+        <div id="msg-stream"></div>
+        <div class="p-4 bg-black/50 border-t border-white/5 flex gap-3">
+            <input type="text" id="chat-in" placeholder="Transmit..." class="flex-grow bg-white/5 p-4 rounded-xl outline-none text-sm">
+            <button onclick="sendMsg()" class="bg-purple-600 px-8 rounded-xl font-bold">SEND</button>
+        </div>
+    </div>
+</section>
+
+<section id="shop" class="py-20 px-6 max-w-7xl mx-auto text-center">
+    <h2 class="text-2xl font-bold mb-12 uppercase italic tracking-widest">06 // Shop</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="neon-card p-8 border-white/5">
+            <div class="text-[9px] text-gray-500 mb-4 uppercase">Bronze</div>
+            <div class="text-3xl font-bold mb-8 italic">₹99</div>
+            <button onclick="window.open('https://docs.google.com/forms/d/1fBjGFEGKaZaqKjS_BAbblFunrVWMlZROHe0nq3inA14')" class="w-full py-3 border border-white/10 rounded-xl text-[8px] font-bold uppercase">Get Standard</button>
+        </div>
+        <div class="neon-card p-8 border-cyan-500 bg-cyan-500/5">
+            <div class="text-[9px] text-cyan-500 mb-4 uppercase">Gold</div>
+            <div class="text-3xl font-bold mb-8 italic">₹199</div>
+            <button onclick="window.open('https://docs.google.com/forms/d/1fBjGFEGKaZaqKjS_BAbblFunrVWMlZROHe0nq3inA14')" class="w-full py-3 bg-cyan-600 text-black rounded-xl text-[8px] font-bold uppercase">Unlock Arcade</button>
+        </div>
+        <div class="neon-card p-8 border-purple-500 bg-purple-500/5">
+            <div class="text-[9px] text-purple-500 mb-4 uppercase">Platinum</div>
+            <div class="text-3xl font-bold mb-8 italic">₹299</div>
+            <button onclick="window.open('https://docs.google.com/forms/d/1fBjGFEGKaZaqKjS_BAbblFunrVWMlZROHe0nq3inA14')" class="w-full py-3 bg-purple-600 text-white rounded-xl text-[8px] font-bold uppercase">Unlock Chat</button>
+        </div>
+    </div>
+</section>
+
+<section id="founder" class="py-24 px-6 border-y border-white/5">
+    <div class="max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-10">
+        <div class="w-40 h-40 bg-zinc-900 rounded-3xl flex items-center justify-center border border-cyan-500/20 shadow-xl shadow-cyan-500/5">
+            <i class="fas fa-user-ninja text-6xl text-cyan-500"></i>
+        </div>
+        <div>
+            <h2 class="text-4xl font-black mb-2 uppercase italic tracking-tighter">Arnab</h2>
+            <p class="text-cyan-400 text-[9px] font-bold tracking-[0.3em] uppercase mb-4">Architect • Guwahati • Class 9</p>
+            <p class="text-gray-500 text-sm italic max-w-lg">Managing the secure link from Guwahati. Providing high-performance gaming and AI tools to the next generation.</p>
+        </div>
+    </div>
+</section>
+
+<div id="activation-modal">
+    <div class="bg-zinc-900 p-12 rounded-[3rem] w-[360px] border border-white/10 text-center">
+        <h3 class="retro text-[9px] mb-8 text-cyan-400 uppercase">Input Key</h3>
+        <input type="password" id="key-input" placeholder="CODE" class="w-full bg-black border border-white/5 p-4 text-center text-cyan-400 rounded-2xl mb-6 outline-none">
+        <button onclick="verifyKey()" class="w-full bg-cyan-600 py-4 rounded-xl font-bold text-black uppercase text-xs">Verify</button>
+        <button onclick="closeModal()" class="mt-6 text-gray-600 text-[8px] uppercase">Abort</button>
+    </div>
+</div>
+
+<footer class="py-12 text-center text-[9px] text-gray-800 tracking-[0.5em] uppercase">ACCESS Z • 2026</footer>
+
+<script>
+const K = { l1: "MjU=", l2: "MzU=", l3: "NDU=" }; 
+
+function openModal() { document.getElementById('activation-modal').style.display='flex'; }
+function closeModal() { document.getElementById('activation-modal').style.display='none'; }
+
+function verifyKey() {
+    const val = document.getElementById('key-input').value;
+    const enc = btoa(val);
+    if (Object.values(K).includes(enc)) {
+        localStorage.setItem('AZ_TITAN_AUTH', val);
+        applyUnlock(val);
+        closeModal();
+    } else { alert("ACCESS DENIED"); }
+}
+
+function applyUnlock(lvl) {
+    if (lvl >= 35) {
+        document.getElementById('arcade-lock').innerHTML = `<div class="grid grid-cols-2 md:grid-cols-4 gap-4"><div class="p-6 neon-card text-green-400 text-[9px] font-bold uppercase"><i class="fas fa-play mb-2 block"></i> Snake Pro</div><div class="p-6 neon-card text-green-400 text-[9px] font-bold uppercase"><i class="fas fa-play mb-2 block"></i> Runner</div><div class="p-6 neon-card text-green-400 text-[9px] font-bold uppercase"><i class="fas fa-play mb-2 block"></i> Math War</div><div class="p-6 neon-card text-green-400 text-[9px] font-bold uppercase"><i class="fas fa-play mb-2 block"></i> Reflex</div></div>`;
+        document.getElementById('arcade-lock').className = "p-0 bg-transparent text-left";
+    }
+    if (lvl >= 45) {
+        document.getElementById('chat-lock').style.display = "none";
+        document.getElementById('chat-ui').style.display = "flex";
+        loadMessages();
+    }
+}
+
+/* CHAT LOGIC */
+function sendMsg() {
+    const input = document.getElementById('chat-in'); if(!input.value.trim()) return;
+    const msg = { user: "USER_"+Math.floor(Math.random()*99), text: input.value, mine: true };
+    displayMsg(msg); saveMsg(msg); input.value = "";
+}
+function displayMsg(m) {
+    const s = document.getElementById('msg-stream');
+    s.innerHTML += `<div class="bubble ${m.mine?'me':''}"><strong>${m.user}:</strong> ${m.text}</div>`;
+    s.scrollTop = s.scrollHeight;
+}
+function saveMsg(m) {
+    let h = JSON.parse(localStorage.getItem('AZ_MSG_V13')) || [];
+    h.push(m); localStorage.setItem('AZ_MSG_V13', JSON.stringify(h));
+}
+function loadMessages() {
+    const h = JSON.parse(localStorage.getItem('AZ_MSG_V13')) || [];
+    h.forEach(m => displayMsg(m));
+}
+
+/* MATRIX BG */
+const cvs = document.getElementById('bg-canvas');
+const ctx = cvs.getContext('2d');
+cvs.width = window.innerWidth; cvs.height = window.innerHeight;
+const yP = Array(Math.floor(cvs.width / 20)).fill(0);
+function mtx() {
+    ctx.fillStyle = 'rgba(0,0,0,0.05)'; ctx.fillRect(0,0,cvs.width,cvs.height);
+    ctx.fillStyle = '#0ff'; ctx.font = '15px monospace';
+    yP.forEach((y, i) => {
+        ctx.fillText(String.fromCharCode(Math.random()*128), i*20, y);
+        if (y > 100 + Math.random()*10000) yP[i] = 0; else yP[i] = y + 20;
+    });
+}
+setInterval(mtx, 50);
+
+window.onload = () => {
+    const savedAuth = localStorage.getItem('AZ_TITAN_AUTH');
+    if(savedAuth) applyUnlock(savedAuth);
+    const txt = "Guwahati Titan Node • Established 2026";
+    let j = 0; function ty() { if(j < txt.length){document.getElementById('type-text').innerHTML += txt.charAt(j); j++; setTimeout(ty, 60);}}
+    ty();
+};
+/* ... other functions like applyUnlock, sendMsg, mtx etc are above this ... */
+
+window.onload = () => {
+    // 1. Check for Saved Session
+    const savedAuth = localStorage.getItem('AZ_TITAN_AUTH');
+    if(savedAuth) applyUnlock(savedAuth);
+
+    // 2. Typing Animation
+    const txt = "Guwahati Titan Node • Established 2026";
+    let j = 0; 
+    function ty() { 
+        if(j < txt.length){
+            document.getElementById('type-text').innerHTML += txt.charAt(j); 
+            j++; 
+            setTimeout(ty, 60);
+        }
+    }
+    ty();
+
+    // 3. REGISTER SERVICE WORKER (THE FIX)
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js')
+        .then(() => console.log("Access Z: App Engine Ready"))
+        .catch((err) => console.log("App Engine Error", err));
+    }
+};
+</script> </body> </html> ```
+
+
+
+
+
+
